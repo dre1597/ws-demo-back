@@ -58,5 +58,32 @@ app.Map("/ws/orderbook", async (HttpContext context, MarketService marketService
     }
 });
 
+app.Map("/ws/start", async (HttpContext context, MarketService marketService) =>
+{
+    if (context.WebSockets.IsWebSocketRequest)
+    {
+        using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
+        await marketService.HandleControlledStream(webSocket, allowedAction: "START", context.RequestAborted);
+    }
+    else
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+    }
+});
+
+app.Map("/ws/stop", async (HttpContext context, MarketService marketService) =>
+{
+    if (context.WebSockets.IsWebSocketRequest)
+    {
+        using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
+        await marketService.HandleControlledStream(webSocket, allowedAction: "STOP", context.RequestAborted);
+    }
+    else
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+    }
+});
+
+
 app.Run();
 
